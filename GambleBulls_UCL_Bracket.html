@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GambleBulls UCL Bracket 2025/26</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;900&display=swap');
+
+  :root {
+    --bg: #080d14;
+    --surface: #0d1520;
+    --surface2: #121d2e;
+    --border: #1e2d42;
+    --gold: #F0B429;
+    --gold2: #FFD060;
+    --gold-dim: rgba(240,180,41,0.15);
+    --green: #00C853;
+    --red: #FF3D57;
+    --text: #E8EDF5;
+    --muted: #6B7A8D;
+    --accent: #1A6EFF;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    padding: 24px 16px 48px;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    text-align: center;
+    margin-bottom: 32px;
+    position: relative;
+  }
+  .header::after {
+    content: '';
+    display: block;
+    width: 120px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 16px auto 0;
+  }
+  .brand {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(28px, 5vw, 48px);
+    letter-spacing: 4px;
+    background: linear-gradient(135deg, var(--gold2), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .subtitle {
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+  .prediction-badge {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 6px 18px;
+    border: 1px solid var(--gold);
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gold);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* ── BRACKET WRAPPER ── */
+  .bracket-scroll {
+    overflow-x: auto;
+    padding-bottom: 16px;
+  }
+  .bracket {
+    display: flex;
+    gap: 0;
+    align-items: stretch;
+    min-width: 1100px;
+    padding: 0 8px;
+  }
+
+  /* ── ROUND COLUMN ── */
+  .round {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 160px;
+  }
+  .round-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    text-align: center;
+    padding: 8px 4px 16px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .round-label span {
+    display: block;
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    margin-top: 2px;
+    font-weight: 500;
+  }
+
+  .matches {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    flex: 1;
+    gap: 8px;
+    padding: 0 6px;
+  }
+
+  /* ── MATCH CARD ── */
+  .match {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+    position: relative;
+  }
+  .match:hover { border-color: rgba(240,180,41,0.4); }
+
+  .team {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    cursor: pointer;
+    transition: background 0.15s;
+    position: relative;
+  }
+  .team:first-child { border-bottom: 1px solid var(--border); }
+  .team:hover { background: var(--surface2); }
+  .team.winner {
+    background: rgba(240,180,41,0.08);
+  }
+  .team.winner::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--gold);
+    border-radius: 0 2px 2px 0;
+  }
+  .team.loser { opacity: 0.4; }
+
+  .flag { font-size: 16px; line-height: 1; flex-shrink: 0; }
+  .team-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .team.winner .team-name { color: var(--gold2); }
+  .win-icon {
+    font-size: 10px;
+    color: var(--gold);
+    flex-shrink: 0;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .team.winner .win-icon { opacity: 1; }
+
+  /* ── CONNECTOR LINES ── */
+  .connectors {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    width: 20px;
+    flex-shrink: 0;
+    padding-top: 48px;
+  }
+  .connector-group {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+  }
+  .connector-line {
+    width: 100%;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── FINAL ── */
+  .final-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    min-width: 180px;
+    padding-top: 48px;
+  }
+  .trophy-zone {
+    text-align: center;
+    padding: 20px 12px;
+    background: var(--surface);
+    border: 1px solid var(--gold);
+    border-radius: 12px;
+    width: 100%;
+    box-shadow: 0 0 40px rgba(240,180,41,0.1);
+  }
+  .trophy { font-size: 36px; margin-bottom: 8px; }
+  .final-label {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    margin-bottom: 4px;
+  }
+  .final-date {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+  .finalist {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin: 4px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .finalist.champion {
+    border-color: var(--gold);
+    background: rgba(240,180,41,0.08);
+    box-shadow: 0 0 20px rgba(240,180,41,0.15);
+  }
+  .finalist .flag { font-size: 20px; }
+  .finalist .team-name { font-size: 14px; font-weight: 800; }
+  .finalist.champion .team-name { color: var(--gold2); }
+  .champion-crown { font-size: 18px; }
+  .vs-divider {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 18px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    margin: 6px 0;
+  }
+
+  /* ── LEGEND ── */
+  .legend {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    text-align: center;
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+  .footer-brand {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 4px;
+    color: var(--gold);
+  }
+  .footer-note {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+    letter-spacing: 1px;
+  }
+
+  /* ── NOTE BOX ── */
+  .note-box {
+    background: rgba(240,180,41,0.05);
+    border: 1px solid rgba(240,180,41,0.2);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 0 auto 28px;
+    max-width: 700px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .note-box strong { color: var(--gold); }
+
+  @media (max-width: 600px) {
+    .round { min-width: 130px; }
+    .final-col { min-width: 150px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="brand">🐂 GambleBulls</div>
+  <div class="subtitle">Champions League 2025/26 · Prediction Bracket</div>
+  <div class="prediction-badge">🏆 Our Pick: Arsenal</div>
+</div>
+
+<div class="note-box">
+  <strong>GambleBulls UCL Bracket Prediction</strong> — Based on form, fixtures and gut feel.<br>
+  First leg R16 is <strong>TODAY (March 10/11)</strong>. Final at Puskás Aréna, Budapest — <strong>May 30, 2026</strong>.
+</div>
+
+<!-- BRACKET -->
+<div class="bracket-scroll">
+<div class="bracket" id="bracket">
+
+  <!-- ── ROUND OF 16 (LEFT SIDE) ── -->
+  <div class="round">
+    <div class="round-label">Round of 16<span>Mar 10–18</span></div>
+    <div class="matches" id="r16-left">
+
+      <div class="match" data-match="0">
+        <div class="team winner" data-team="Liverpool" data-flag="🏴󠁧󠁢󠁥󠁮󠁧󠁿">
+          <span class="flag">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>
+          <span class="team-name">Liverpool</span>
+          <span class="win-icon">✓</span>
+        </div>
+        <div class="team loser" data-team="Galatasaray" data-flag="🇹🇷">
+          <span class="flag">🇹🇷</span>
+          <span class="team-name">Galatasaray</span>
+          <span class="win-icon">✓</span>
+        </div>
+      </div>
+
+      <div class="match" data-match="1">
+        <div class="team winner" data-team="Bayern" data-flag="🇩🇪">
+          <span class="flag">🇩🇪</span>
+          <span class="team-name">Bayern</span>
+          <span class="win-icon">✓</span>
+        </div>
+        <div class="team loser" data-team="Atalanta" data-flag="🇮🇹">
+          <span class="flag">🇮🇹</span>
+          <span class="team-name">Atalanta</span>
+          <span class="win-icon">✓</span>
+        </div>
+      </div>
+
+      <div class="match" data-match="2">
+        <div class="team winner" data-team="Atlético" data-flag="🇪🇸">
+          <span class="flag">🇪🇸</span>
+          <span class="team-name">Atlético</span>
+          <span class="win-icon">✓</span>
+        </div>
+        <div class="team loser" data-team="Tottenham" data-flag="🏴󠁧󠁢󠁥󠁮󠁧󠁿">
+          <span class="flag">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>
+          <span class="team-name">Tottenham</span>
+          <span class="win-icon">✓</span>
+        </div>
+      </div>
+
+      <div class="match" data-match="3">
+        <div class="team winner" data-team="Barcelona" data-flag="🇪🇸">
+          <span class="flag">🇪🇸</span>
+          <span class="team-name">Barcelona</span>
+          <span class="win-icon">✓</span>
+        </div>
+        <div class="team loser" data-team="Newcastle" data-flag="🏴󠁧󠁢󠁥󠁮󠁧󠁿">
+          <span class="flag">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>
+          <span class="team-name">Newcastle</span>
+          <span class="win-icon">✓</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- connector -->
+  <div class="connectors" id="conn-r16-left">
+    <div class="connector-group"><div class="connector-line"></div></div>
+    <div class="connector-group"><div class="connector-line"></div></div>
+    <div class="connector-group"><div class="connector-line"></div></div>
+    <div class="connector-group"><div class="connector-line"></div></div>
+  </div>
+
+  <!-- ── QUARTER FINALS LEFT ── -->
+  <div class="round">
+    <div class="round-label">Quarter Finals<span>Apr 7–15</span></div>
+    <div class="matches" id="qf-left">
+
+      <div class="match" data-match="4">
+        <div class="team winner" data-team="Liverpool" data-flag="🏴󠁧󠁢󠁥󠁮󠁧󠁿">
+          <span class="flag">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>
+          <span class="team-name">Liverpool</span>
+          <span class="win-icon">✓</span>
+        </div>
+        <div class="team loser" data-team="Bayern" data-flag="🇩🇪">
+          <span class="flag">🇩🇪</span>
+          <span class="team-name">Bayern</span>
+          <span class="win-icon">✓</span>
+        </div>
+      </div>
+
+      <div class="match" data-match="5">
+        <div class="team winner" data-team="Barcelona" data-flag="🇪🇸">
+          <span class="flag">🇪🇸</span>
+          <span class="team-name">Barcelona</span>
+          <span class="win-icon">✓</span>
+        </div>
+        <div class="team loser" data-team="Atlético" data-flag="🇪🇸">
+          <span class="flag">🇪🇸</span>
+          <span class="team-name">Atlético</span>
+          <span class="win-icon">✓</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- connector -->
+  <div class="connectors" id="conn-qf-left">
+    <div class="connector-group"><div class="connector-line"></div></div>
+    <div class="connector-group"><div class="connector-line"></div></div>
+  </div>
+
+  <!-- ── SEMI FINALS LEFT ── -->
+  <div class="round">
+    <div class="round-label">Semi Finals<span>Apr 28 – May 6</span></div>
+    <div class="matches" id="sf-left">
+
+      <div class="match" data-match="6">
+        <div class="team winner" data-team="Barcelona" data-flag="🇪🇸">
+          <span class="flag">🇪🇸</span>
+          <span class="team-name">Barcelona</span>
+          <span class="win-icon">✓</span>
+        </div>
+        <div class="team loser" data-team="Liverpool" data-flag="🏴󠁧󠁢󠁥󠁮󠁧󠁿">
+          <span class="flag">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>
+          <span class="team-name">Liverpool</span>
+          <span class="win-icon">✓</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- connector -->
+  <div class="connectors" id="conn-sf-left">
+    <div class="connector-group"><div class="connector-line"></div></div>
+  </div>
+
+  <!-- ── FINAL (CENTER) ── -->
+  <div class="final-col">
+    <div class="trophy-zone">
+      <div class="trophy">🏆</div>
+      <div class="final-label">The Final</div>
+      <div class="final-date">May 30 · Puskás Aréna, Budapest</div>
+
+      <div class="finalist champion" id="finalist-left">
+        <span class="flag" style="font-size:20px">🇪🇸</span>
+        <span class="team-name">Barcelona</span>
+        <span class="champion-crown">👑</span>
+      </div>
+
+      <div class="vs-divider">VS</div>
+
+      <div class="finalist" id="finalist-right">
+        <span class="flag" style="font-size:20px">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>
+        <span class="team-name">Arsenal</span>
+      </div>
+
+      <div style="margin-top:16px; padding-top:12px; border-top: 1px solid var(--border);">
+        <div style="font-size:10px; color:var(--muted); letter-spacing:2px; text-transform:uppercase; margin-bottom:6px;">🐂 GambleBulls Pick</div>
+        <div style="font-family:'Bebas Neue',sans-serif; font-size:22px; letter-spacing:3px; color:var(--gold2);">Arsenal 🏆</div>
+        <div style="font-size:11px; color:var(--muted); margin-top:2px;">First European Cup. Arteta's moment.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- connector -->
+  <div class="connectors" id="conn-sf-right">
+    <div class="connector-group"><div class="connector-line"></div></div>
+  </div>
+
+  <!-- ── SEMI FINALS RIGHT ── -->
+  <div class="round">
+    <div class="round-label">Semi Finals<span>Apr 28 – May 6</span></div>
+    <div class="matches" id="sf-right">
+
+      <div class="match" data-match="7">
+        <div class="team winner" data-team="Arsenal" data-flag="🏴󠁧󠁢󠁥󠁮󠁧󠁿">
+          <span class="flag">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>
+          <span class="team-name">Arsenal</span>
+          <span class="win-icon">✓</span>
+        </div>
+        <div class="team loser" data-team="Man City" data-flag="🏴󠁧󠁢󠁥󠁮󠁧󠁿">
+          <span class="flag">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>
+          <span class="team-name">Man City</span>
+          <span class="win-icon">✓</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- connector -->
+  <div class="connectors" id="conn-qf-right">
+    <div class="connector-group"><div class="connector-line"></div></div>
+    <div class="connector-group"><div class="connector-line"></div></div>
+  </div>
+
+  <!-- ── QUARTER FINALS RIGHT ── -->
+  <div class="round">
+    <div class="round-label">Quarter Finals<span>Apr 7–15</span></div>
+    <div class="matches" id="qf-right">
+
+      <div class="match" data-match="8">
+        <div class="team winner" data-team="Arsenal" data-flag="🏴󠁧󠁢󠁥󠁮󠁧󠁿">
+          <span class="flag">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>
+          <span class="team-name">Arsenal</span>
+          <span class="win-icon">✓</span>
+        </div>
+        <div class="team loser" data-team="Chelsea" data-flag="🏴󠁧󠁢󠁥󠁮󠁧󠁿">
+          <span class="flag">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>
+          <span class="team-name">Chelsea</span>
+          <span class="win-icon">✓</span>
+        </div>
+      </div>
+
+      <div class="match" data-match="9">
+        <div class="team winner" data-team="Man City" data-flag="🏴󠁧󠁢󠁥󠁮󠁧󠁿">
+          <span class="flag">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>
+          <span class="team-name">Man City</span>
+          <span class="win-icon">✓</span>
+        </div>
+        <div class="team loser" data-team="Sporting CP" data-flag="🇵🇹">
+          <span class="flag">🇵🇹</span>
+          <span class="team-name">Sporting CP</span>
+          <span class="win-icon">✓</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- connector -->
+  <div class="connectors" id="conn-r16-right">
+    <div class="connector-group"><div class="connector-line"></div></div>
+    <div class="connector-group"><div class="connector-line"></div></div>
+    <div class="connector-group"><div class="connector-line"></div></div>
+    <div class="connector-group"><div class="connector-line"></div></div>
+  </div>
+
+  <!-- ── ROUND OF 16 RIGHT ── -->
+  <div class="round">
+    <div class="round-label">Round of 16<span>Mar 10–18</span></div>
+    <div class="matches" id="r16-right">
+
+      <div class="match" data-match="10">
+        <div class="team winner" data-team="Arsenal" data-flag="🏴󠁧󠁢󠁥󠁮󠁧󠁿">
+          <span class="flag">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>
+          <span class="team-name">Arsenal</span>
+          <span class="win-icon">✓</span>
+        </div>
+        <div class="team loser" data-team="Leverkusen" data-flag="🇩🇪">
+          <span class="flag">🇩🇪</span>
+          <span class="team-name">Leverkusen</span>
+          <span class="win-icon">✓</span>
+        </div>
+      </div>
+
+      <div class="match" data-match="11">
+        <div class="team winner" data-team="Chelsea" data-flag="🏴󠁧󠁢󠁥󠁮󠁧󠁿">
+          <span class="flag">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>
+          <span class="team-name">Chelsea</span>
+          <span class="win-icon">✓</span>
+        </div>
+        <div class="team loser" data-team="PSG" data-flag="🇫🇷">
+          <span class="flag">🇫🇷</span>
+          <span class="team-name">PSG</span>
+          <span class="win-icon">✓</span>
+        </div>
+      </div>
+
+      <div class="match" data-match="12">
+        <div class="team winner" data-team="Man City" data-flag="🏴󠁧󠁢󠁥󠁮󠁧󠁿">
+          <span class="flag">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>
+          <span class="team-name">Man City</span>
+          <span class="win-icon">✓</span>
+        </div>
+        <div class="team loser" data-team="Real Madrid" data-flag="🇪🇸">
+          <span class="flag">🇪🇸</span>
+          <span class="team-name">Real Madrid</span>
+          <span class="win-icon">✓</span>
+        </div>
+      </div>
+
+      <div class="match" data-match="13">
+        <div class="team winner" data-team="Sporting CP" data-flag="🇵🇹">
+          <span class="flag">🇵🇹</span>
+          <span class="team-name">Sporting CP</span>
+          <span class="win-icon">✓</span>
+        </div>
+        <div class="team loser" data-team="Bodø/Glimt" data-flag="🇳🇴">
+          <span class="flag">🇳🇴</span>
+          <span class="team-name">Bodø/Glimt</span>
+          <span class="win-icon">✓</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- end bracket -->
+</div><!-- end scroll -->
+
+<!-- LEGEND -->
+<div class="legend">
+  <div class="legend-item">
+    <div class="legend-dot" style="background:var(--gold)"></div>
+    <span>GambleBulls predicted winner</span>
+  </div>
+  <div class="legend-item">
+    <div class="legend-dot" style="background:var(--muted)"></div>
+    <span>Eliminated</span>
+  </div>
+  <div class="legend-item">
+    <div class="legend-dot" style="background:var(--green)"></div>
+    <span>Our UCL Winner Pick</span>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div class="footer-brand">🐂 GambleBulls</div>
+  <div class="footer-note">Screenshot & share — tag us @GambleBulls · Predictions not financial advice</div>
+</div>
+
+<script>
+  // Make teams clickable to toggle winner
+  document.querySelectorAll('.match').forEach(match => {
+    const teams = match.querySelectorAll('.team');
+    teams.forEach(team => {
+      team.addEventListener('click', () => {
+        teams.forEach(t => {
+          t.classList.remove('winner');
+          t.classList.add('loser');
+        });
+        team.classList.remove('loser');
+        team.classList.add('winner');
+      });
+    });
+  });
+
+  // Finalist click toggles champion
+  document.querySelectorAll('.finalist').forEach(f => {
+    f.addEventListener('click', () => {
+      document.querySelectorAll('.finalist').forEach(x => x.classList.remove('champion'));
+      f.classList.add('champion');
+      const name = f.querySelector('.team-name').textContent;
+      document.querySelector('.final-col .team-name:last-of-type') ;
+      // update pick label
+      const pickEl = document.querySelector('.final-col [style*="font-size:22px"]');
+      if(pickEl) pickEl.textContent = name + ' 🏆';
+    });
+  });
+</script>
+
+</body>
+</html>
